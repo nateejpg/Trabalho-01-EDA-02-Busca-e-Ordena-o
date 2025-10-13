@@ -439,6 +439,108 @@ async function countingSort() {
     updateStatus('Array Ordenado!');
 }
 
+// ---------- RADIX SORT (LSD) ----------
+async function radixSortLSD() {
+  let max = Math.max(...array);
+  let exp = 1; // unidade, dezena, centena...
+  const n = array.length;
+
+  updateStatus('Iniciando Radix Sort (LSD)...');
+  await sleep(600);
+
+  while (Math.floor(max / exp) > 0) {
+    let output = new Array(n).fill(0);
+    let count = new Array(10).fill(0);
+
+    // Contagem de dígitos
+    for (let i = 0; i < n; i++) {
+      const digit = Math.floor(array[i] / exp) % 10;
+      count[digit]++;
+      updateStatus(`Contando dígito ${digit} do número ${array[i]} (exp=${exp})`);
+      renderArray([i]);
+      await sleep(200);
+    }
+
+    // Soma cumulativa
+    for (let i = 1; i < 10; i++) count[i] += count[i - 1];
+
+    // Construir array de saída
+    for (let i = n - 1; i >= 0; i--) {
+      const digit = Math.floor(array[i] / exp) % 10;
+      output[count[digit] - 1] = array[i];
+      count[digit]--;
+      renderArray([], [i]);
+      await sleep(200);
+    }
+
+    // Copiar de volta
+    for (let i = 0; i < n; i++) {
+      array[i] = output[i];
+      renderArray([], [i]);
+      await sleep(150);
+    }
+
+    exp *= 10;
+  }
+
+  renderArray([], [], [...Array(array.length).keys()]);
+  updateStatus('Array Ordenado com Radix Sort (LSD)!');
+}
+
+
+
+// ---------- RADIX SORT (MSD) ----------
+async function radixSortMSD() {
+  let max = Math.max(...array);
+  let maxDigits = Math.floor(Math.log10(max)) + 1;
+
+  updateStatus('Iniciando Radix Sort (MSD)...');
+  await sleep(600);
+
+  await radixSortMSDRecursive(array, maxDigits - 1);
+
+  renderArray([], [], [...Array(array.length).keys()]);
+  updateStatus('Array Ordenado com Radix Sort (MSD)!');
+}
+
+async function radixSortMSDRecursive(arr, digit) {
+  if (digit < 0 || arr.length <= 1) return arr;
+
+  const buckets = Array.from({ length: 10 }, () => []);
+  const exp = Math.pow(10, digit);
+
+  // Distribuir nos buckets
+  for (let i = 0; i < arr.length; i++) {
+    const digitValue = Math.floor(arr[i] / exp) % 10;
+    buckets[digitValue].push(arr[i]);
+    updateStatus(`Distribuindo ${arr[i]} no bucket do dígito ${digitValue} (posição ${digit})`);
+    renderArray([array.indexOf(arr[i])]);
+    await sleep(200);
+  }
+
+  // Ordenar recursivamente cada bucket
+  let result = [];
+  for (let b = 0; b < 10; b++) {
+    if (buckets[b].length > 0) {
+      const sortedBucket = await radixSortMSDRecursive(buckets[b], digit - 1);
+      result = result.concat(sortedBucket);
+      updateStatus(`Mesclando bucket ${b}: [${sortedBucket.join(', ')}]`);
+      await sleep(400);
+    }
+  }
+
+  // Copiar de volta para o array global
+  for (let i = 0; i < result.length; i++) {
+    array[i] = result[i];
+    renderArray([], [i]);
+    await sleep(150);
+  }
+
+  return result;
+}
+
+
+
 
 
 const algorithmSummaries = {
@@ -450,7 +552,9 @@ const algorithmSummaries = {
   heapsort: '<b>Heap Sort</b>: constrói uma estrutura de heap (árvore binária) e extrai repetidamente o maior elemento, colocando-o no final do array.<br><b>Uso:</b> Muito eficiente em termos de complexidade O(n log n) e não requer memória extra.<br><b>Curiosidade:</b> É usado em sistemas embarcados onde a memória é limitada.',
   bucketsort: '<b>Bucket Sort</b>: distribui elementos em "baldes" (buckets), ordena cada bucket e depois os concatena.<br><b>Uso:</b> Bom para dados uniformemente distribuídos em um intervalo.<br><b>Curiosidade:</b> Em alguns cenários pode ter desempenho próximo a O(n).',
   shellsort: '<b>Shell Sort</b>: melhora o Insertion Sort usando incrementos (gaps) para comparar elementos distantes, reduzindo deslocamentos.<br><b>Uso:</b> Listas médias e grandes.<br><b>Curiosidade:</b> Desempenho depende da sequência de gaps escolhida.', 
-  countingsort: '<b>Counting Sort</b>: conta a frequência de cada elemento em um array de inteiros, depois reconstrói o array ordenado.<br><b>Uso:</b> Inteiros em intervalos limitados.<br><b>Curiosidade:</b> Não usa comparações e é estável, podendo ser muito rápido para certos casos.'
+  countingsort: '<b>Counting Sort</b>: conta a frequência de cada elemento em um array de inteiros, depois reconstrói o array ordenado.<br><b>Uso:</b> Inteiros em intervalos limitados.<br><b>Curiosidade:</b> Não usa comparações e é estável, podendo ser muito rápido para certos casos.',
+  radixsortLSD: '<b>Radix Sort LSD</b>: `radixSortLSD` é um algoritmo de ordenação que processa os dígitos dos números do menos significativo ao mais significativo, usando contagem para ordenar em cada passagem.<br>',
+  radixsortMSD: '<b>Radix Sort MSD</b>: `radixSortMSD` é um algoritmo de ordenação que classifica os números do dígito mais significativo ao menos significativo, aplicando recursão para refinar a ordenação em cada grupo.<br>'
   
 
 };
@@ -480,6 +584,8 @@ sortBtn.addEventListener('click', async () => {
   else if (algorithm === 'bucketsort') await bucketSort();
   else if (algorithm === 'shellsort') await shellSort();
   else if (algorithm === 'countingsort') await countingSort();
+  else if (algorithm === 'radixSortLSD') await radixSortLSD();
+  else if (algorithm === 'radixSortMSD') await radixSortMSD();
 
 
 

@@ -18,6 +18,9 @@ Os algoritmos de ordenação específicos que foram implementados nesse projeto 
  - Bucket Sort (O(n+k)) 
  - Shell Sort (O(n)) 
  - Counting Sort (O(n+k))
+ - Radix Sort LSD O(d * (n + k))
+ - Radix Sort MSD O(d * (n + k))
+
   
 
 
@@ -105,6 +108,22 @@ Neste tópico você poderá observar as capturas de tela do funcionamento de cad
 <img src="./prints/countingSort/Captura de tela de 2025-09-07 03-29-29.png" alt="Minha imagem" width="300"/>
 
 
+### Radix Sort LSD  
+
+
+<img src="./prints/radixSortLSD/Captura de tela de 2025-10-12 21-21-20.png" alt="Minha imagem" width="300"/>
+<img src="./prints/radixSortLSD/Captura de tela de 2025-10-12 21-23-11.png" alt="Minha imagem" width="300"/>
+<img src="./prints/radixSortLSD/radixSortLSDfinal.png" alt="Minha imagem" width="300"/>
+
+
+### Radix Sort MSD 
+
+<img src="./prints/radixSortMSD/Captura de tela de 2025-10-12 21-25-58.png" alt="Minha imagem" width="300"/>
+<img src="./prints/radixSortMSD/Captura de tela de 2025-10-12 21-26-27.png" alt="Minha imagem" width="300"/>
+<img src="./prints/radixSortMSD/Captura de tela de 2025-10-12 21-26-42.png" alt="Minha imagem" width="300"/>
+
+
+
 
 
 
@@ -168,3 +187,16 @@ Cada um dos algoritmos de ordenação apresentados nesse trabalho tem seus prós
 - Desvantagens: Depende demais do intervalo de valores, de modo que se os elementos forem grandes demais ou muito dispersos, o array de contagem pode consumir muita memória. não funciona para valores não inteiros. Não é in-place. 
 
 
+### Radix Sort LSD
+
+- Vantagens: É estável, ideal para ordenar números inteiros e strings de tamanho fixo. Possui complexidade linear O(d*(n+k)) quando d e k são pequenos em relação a n. Não depende de comparações diretas entre elementos. Funciona bem com dados uniformes, como inteiros e chaves de mesmo comprimento.
+
+- Desvantagens: Requer espaço extra O(n+k), não é in-place. Depende de uma ordenação estável (como Counting Sort) em cada passo. Pode ser ineficiente para dados com grande número de dígitos ou tamanhos de chave variáveis. Pouco flexível para tipos de dados complexos.
+
+
+
+### Radix Sort MSD
+
+- Vantagens: Pode ser mais eficiente que o LSD quando há muitos prefixos comuns entre as chaves, pois evita processar todos os dígitos de cada elemento. Também possui complexidade O(d*(n+k)) e não usa comparações diretas. Pode lidar melhor com strings de tamanhos diferentes.
+
+- Desvantagens: Implementação mais complexa devido à recursão e à necessidade de manter estabilidade parcial. Requer memória extra para subdivisões. Desempenho pode piorar se os dados forem muito variados ou se houver muitos prefixos diferentes. Não é in-place.

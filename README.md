@@ -23,7 +23,9 @@ Os algoritmos de ordenação específicos que foram implementados nesse projeto 
 
   
 
+## Link do vídeo de apresentação da dupla
 
+[(Link do Vídeo)](https://youtu.be/gAcE1uPN77A)
   
  
  
